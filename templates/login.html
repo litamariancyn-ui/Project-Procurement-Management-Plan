@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="ui-revision" content="infinity-auth-v2-20260910">
+  <title>ISU Procurement Portal</title>
+  <link rel="icon" type="image/jpeg" href="/static/isu-seal.jpg">
+  <link rel="preload" as="image" href="{{ url_for('static', filename='login-campus-enhanced.png') }}">
+  <style>
+    :root{--green:#246827;--blue:#2563eb;--ink:#13202b;--muted:#6b7280;--red:#b42318;--border:#cad5ca}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Arial,sans-serif;color:var(--ink);background-color:#173c2a;background-image:linear-gradient(rgba(4,35,23,.32),rgba(4,35,23,.32)),url("{{ url_for('static', filename='login-campus-enhanced.png') }}");background-size:cover;background-position:center center;background-repeat:no-repeat}
+    .shell{width:min(100% - 32px,450px);min-width:0;padding:28px;background:#fff;border-radius:18px;box-shadow:0 12px 45px #173c1a18;text-align:center}.seal{width:72px;max-width:100%}.view{display:none}.view.active{display:block}
+    h1{font-size:18px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;margin:12px 0 4px}h2{margin:12px 0;overflow-wrap:anywhere}.subtitle{color:var(--muted);margin:0 0 16px;overflow-wrap:anywhere}
+    .field{margin:12px 0;text-align:left;min-width:0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;min-width:0;max-width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:#fff}.field input:focus,.field select:focus{outline:3px solid #2563eb22;border-color:var(--blue)}
+    .password-field{display:flex;gap:6px;min-width:0}.password-field input{flex:1;min-width:0}.reveal{width:44px;min-width:44px;min-height:44px;flex:0 0 44px;border:1px solid var(--border);border-radius:9px;background:#f8fafc;cursor:pointer;font-size:16px}
+    .submit,.back,.link{border:0;cursor:pointer}.submit{width:100%;padding:11px;border-radius:22px;background:var(--green);color:#fff;font-weight:700}.submit:disabled{opacity:.55}.back,.link{background:none;color:var(--green);font-weight:700}.back{display:block;padding:0;margin-bottom:8px}.message{min-height:18px;margin:10px;color:var(--red);font-size:13px}.message.success{color:var(--green)}.links{margin-top:14px;color:var(--muted);font-size:13px}
+    .forgot-password-button{display:block;margin:10px auto 0;padding:6px 10px}
+    .notice{padding:11px 12px;border-radius:9px;background:#eef7ee;color:#315b33;font-size:12px;line-height:1.5;text-align:left;margin:12px 0}.notice.pending{background:#fff7dc;color:#765a00;border:1px solid #f0d77b}.notice.approved{background:#e8f8ed;color:#166534;border:1px solid #9bd5ac}
+    .loading{display:none;position:fixed;inset:0;place-items:center;padding:24px;background:linear-gradient(145deg,#f8fff8ee,#edf5ffee);backdrop-filter:blur(6px);z-index:20}.loading.visible{display:grid}.loading-panel{width:min(100%,330px);padding:30px 28px;border:1px solid #dbe7df;border-radius:22px;background:#fffffff2;box-shadow:0 24px 70px #173c1a2e}.infinity-loop{--loop-color:var(--green);--loop-accent:var(--blue);width:150px;margin:0 auto 12px}.infinity-loop svg{display:block;width:100%;overflow:visible}.infinity-loop-track,.infinity-loop-runner,.infinity-loop-spark{fill:none;stroke-linecap:round;stroke-linejoin:round}.infinity-loop-track{stroke:#dbe9df;stroke-width:7}.infinity-loop-runner{stroke:var(--loop-color);stroke-width:7;stroke-dasharray:22 78;animation:infinityTravel 1.55s linear infinite}.infinity-loop-spark{stroke:var(--loop-accent);stroke-width:3;stroke-dasharray:5 95;animation:infinityTravel 1.55s linear infinite reverse}.loading p{margin:6px 0 0;color:#24442a;font-size:14px;font-weight:700}@keyframes infinityTravel{to{stroke-dashoffset:-100}}@media(prefers-reduced-motion:reduce){.infinity-loop-runner,.infinity-loop-spark{animation-duration:3s}}
+    .dialog-backdrop{display:none;position:fixed;inset:0;z-index:40;align-items:center;justify-content:center;padding:20px;background:#0f172a99}.dialog-backdrop.open{display:flex}.dialog{width:min(100%,430px);min-width:0;padding:26px;border-radius:16px;background:#fff;text-align:center;box-shadow:0 24px 65px #0005}.dialog-icon{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:#dcfce7;color:#15803d;font-size:28px;font-weight:800}.dialog h2{margin:0 0 10px}.dialog p{color:var(--muted);font-size:14px;line-height:1.55;overflow-wrap:anywhere}.dialog .submit{margin-top:14px}.status-action{margin-top:8px}
+    @media(max-width:480px){body{width:100%;max-width:100%;overflow-x:hidden}.shell{width:calc(100% - 24px);padding:20px 16px;border-radius:14px}h1{font-size:clamp(15px,4.8vw,18px)}.dialog-backdrop{padding:10px}.dialog{padding:20px 16px}.notice,.message,.links{overflow-wrap:anywhere}}
+    @media(max-width:350px){.shell{width:calc(100% - 16px);padding:16px 12px}.seal{width:64px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <img class="seal" src="/static/isu-seal.jpg" alt="ISU seal">
+    <h1>Isabela State University – Cauayan Campus</h1>
+    <p class="subtitle">Project Procurement Management Plan System</p>
+
+    <section id="login-view" class="view active">
+      <div class="notice pending" id="approval-banner" hidden></div>
+      <form id="login-form">
+        <div class="field"><label for="username">Username</label><input id="username" autocomplete="username" data-username-format required></div>
+        <div class="field"><label for="password">Password</label><div class="password-field"><input id="password" type="password" autocomplete="current-password" required><button class="reveal" type="button" data-password="password" aria-label="Show password">👁</button></div></div>
+        <label><input id="remember" type="checkbox"> Remember me</label>
+        <button class="submit" type="submit">Log In</button>
+        <div class="message" id="login-message" role="alert"></div>
+        <button class="link forgot-password-button" id="forgot-password-button" type="button" aria-expanded="false" aria-controls="forgot-password-help">Forgot Password?</button>
+        <div class="notice" id="forgot-password-help" role="status" hidden>Please visit the Admin Office for account verification and help resetting your password. Do not share your current password with anyone.</div>
+      </form>
+    </section>
+
+  </main>
+
+  <div class="loading" id="loading" aria-live="polite" aria-busy="false"><div class="loading-panel"><div class="infinity-loop" aria-hidden="true"><svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 142 80"><path d="M18 40C18 17 43 12 59 28L83 52C99 68 124 63 124 40S99 12 83 28L59 52C43 68 18 63 18 40" pathLength="100" class="infinity-loop-track"/><path d="M18 40C18 17 43 12 59 28L83 52C99 68 124 63 124 40S99 12 83 28L59 52C43 68 18 63 18 40" pathLength="100" class="infinity-loop-runner"/><path d="M18 40C18 17 43 12 59 28L83 52C99 68 124 63 124 40S99 12 83 28L59 52C43 68 18 63 18 40" pathLength="100" class="infinity-loop-spark"/></svg></div><p id="loading-text">Loading…</p></div></div>
+  <div class="dialog-backdrop" id="status-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="dialog"><div class="dialog-icon" id="dialog-icon">✓</div><h2 id="dialog-title">Registration Successful</h2><p id="dialog-message"></p><button class="submit" type="button" id="dialog-action">Continue to Login</button></div></div>
+
+  <script src="{{ url_for('static', filename='js/username-format.js') }}"></script>
+  <script>
+    const $=id=>document.getElementById(id),registrationKey='isu-registration-reference',registrationStateKey='isu-registration-last-status';
+    const AUTH_LOADING_DURATION_MS = 1_000;
+    function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));if(id==='login-view')$('login-message').textContent=''}
+    function busy(on,text='Loading…'){$('loading-text').textContent=text;$('loading').classList.toggle('visible',on);$('loading').setAttribute('aria-busy',String(on));document.querySelectorAll('button[type=submit]').forEach(b=>b.disabled=on)}
+    function beginTimedAuthLoading(){const startedAt=performance.now();return{wait:async()=>{const remaining=Math.max(0,AUTH_LOADING_DURATION_MS-(performance.now()-startedAt));if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining))},stop:()=>{}}}
+    async function send(path,payload){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload),signal:c.signal}),d=await r.json();if(!r.ok){const error=new Error(d.error||'Request failed.');error.data=d;throw error}return d}catch(e){if(e.name==='AbortError')throw new Error('The request is taking longer than expected. Please try again.');throw e}finally{clearTimeout(t)}}
+    function showDialog(title,message,kind='success',actionLabel='Continue to Login'){$('dialog-title').textContent=title;$('dialog-message').textContent=message;$('dialog-icon').textContent=kind==='pending'?'⌛':kind==='error'?'!':'✓';$('dialog-icon').style.background=kind==='error'?'#fee2e2':kind==='pending'?'#fff7dc':'#dcfce7';$('dialog-action').textContent=actionLabel;$('status-dialog').classList.add('open')}
+    function closeDialog(){const title=$('dialog-title').textContent;$('status-dialog').classList.remove('open');if(title==='Registration Successful'||title==='Account Approved!')$('approval-banner').hidden=true;showView('login-view')}
+    $('dialog-action').onclick=closeDialog;
+    $('forgot-password-button').onclick=()=>{const help=$('forgot-password-help'),expanded=help.hidden;help.hidden=!expanded;$('forgot-password-button').setAttribute('aria-expanded',String(expanded))};
+    document.querySelectorAll('.reveal').forEach(button=>button.onclick=()=>{const input=$(button.dataset.password),visible=input.type==='text';input.type=visible?'password':'text';button.textContent=visible?'👁':'🙈';button.setAttribute('aria-label',visible?'Show password':'Hide password')});
+    function displayApprovalBanner(status,message){const banner=$('approval-banner');banner.hidden=false;banner.className='notice '+(status==='ACTIVE'?'approved':'pending');banner.innerHTML=`<strong>${status==='ACTIVE'?'Account Approved':'Account '+status.charAt(0)+status.slice(1).toLowerCase()}</strong><br>${message}`}
+    async function checkRegistrationStatus(automatic=true){const token=localStorage.getItem(registrationKey);if(!token){if(!automatic)showDialog('Registration Reference Not Found','Use the same browser where you completed registration, or contact the System Administrator.','error','Back to Login');return}try{const d=await send('/api/auth/registration-status',{registration_token:token}),previous=localStorage.getItem(registrationStateKey);localStorage.setItem(registrationStateKey,d.account_status);if(d.account_status==='ACTIVE'){if(previous!=='ACTIVE')displayApprovalBanner(d.account_status,d.message);else $('approval-banner').hidden=true}else if(d.account_status==='PENDING'){if(automatic)$('approval-banner').hidden=true;else displayApprovalBanner(d.account_status,d.message)}else displayApprovalBanner(d.account_status,d.message);if(d.account_status==='ACTIVE'&&(previous!=='ACTIVE'||!automatic))showDialog('Account Approved!',d.message,'success','Login Now');else if(!automatic)showDialog(d.account_status==='PENDING'?'Account Pending':'Account Status',d.message,d.account_status==='PENDING'?'pending':'error','Back to Login')}catch(error){if(!automatic)showDialog('Unable to Check Status',error.message,'error','Back to Login')}}
+    $('login-form').onsubmit=async e=>{e.preventDefault();const username=UsernameFormat.normalizeInput($('username'),true);busy(true,'Authenticating and loading your dashboard…');const authLoading=beginTimedAuthLoading();try{await send('/api/auth/login',{username,password:$('password').value,remember_me:$('remember').checked});await authLoading.wait();location.assign('/')}catch(error){authLoading.stop();$('login-message').textContent=error.message;if(error.data&&error.data.account_status)displayApprovalBanner(error.data.account_status,error.message);busy(false)}};
+    checkRegistrationStatus(true);
+  </script>
+</body>
+</html>

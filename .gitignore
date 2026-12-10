@@ -1,0 +1,27 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and backups
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.backup
+backups/
+reference_data/
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+venv/
+
+# Runtime logs and generated local output
+*.log
+regression-result.txt
+
+# Node dependencies
+node_modules/
