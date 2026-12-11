@@ -56,14 +56,17 @@ def main() -> None:
     phase = "validating connection settings"
     database_url = os.environ.get("DATABASE_URL", "").strip()
     if not database_url:
-        abort("DATABASE_URL is not set. Set it to the private Render External Database URL.")
+        abort("DATABASE_URL is not set. Set it to the Render External Database URL.")
 
     try:
         parsed_url = make_url(database_url)
     except Exception:
         abort("DATABASE_URL is not a valid connection URL.")
 
-    if parsed_url.get_backend_name() != "postgresql":
+    # Render can provide PostgreSQL URLs with either the ``postgres`` or
+    # ``postgresql`` scheme. SQLAlchemy parses both, but reports their backend
+    # names differently.
+    if parsed_url.get_backend_name() not in {"postgres", "postgresql"}:
         abort("The destination must be PostgreSQL.")
     if not (parsed_url.host or "").lower().endswith(".render.com"):
         abort("The destination host does not look like a Render external database host.")

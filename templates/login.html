@@ -54,7 +54,40 @@
     function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));if(id==='login-view')$('login-message').textContent=''}
     function busy(on,text='Loading…'){$('loading-text').textContent=text;$('loading').classList.toggle('visible',on);$('loading').setAttribute('aria-busy',String(on));document.querySelectorAll('button[type=submit]').forEach(b=>b.disabled=on)}
     function beginTimedAuthLoading(){const startedAt=performance.now();return{wait:async()=>{const remaining=Math.max(0,AUTH_LOADING_DURATION_MS-(performance.now()-startedAt));if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining))},stop:()=>{}}}
-    async function send(path,payload){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload),signal:c.signal}),d=await r.json();if(!r.ok){const error=new Error(d.error||'Request failed.');error.data=d;throw error}return d}catch(e){if(e.name==='AbortError')throw new Error('The request is taking longer than expected. Please try again.');throw e}finally{clearTimeout(t)}}
+    async function send(path,payload){
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
+      try{
+        const response=await fetch(path,{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          credentials:'same-origin',
+          body:JSON.stringify(payload),
+          signal:controller.signal
+        });
+        const contentType=(response.headers.get('content-type')||'').toLowerCase();
+        if(!contentType.includes('json')){
+          const message=response.status>=500
+            ? `The server could not complete this request (HTTP ${response.status}). Please try again later.`
+            : `The login service returned an unexpected response (HTTP ${response.status}). Please refresh and try again.`;
+          const error=new Error(message);
+          error.status=response.status;
+          throw error;
+        }
+        const data=await response.json();
+        if(!response.ok){
+          const error=new Error(data.error||'Request failed.');
+          error.data=data;
+          error.status=response.status;
+          throw error;
+        }
+        return data;
+      }catch(error){
+        if(error.name==='AbortError')throw new Error('The request is taking longer than expected. Please try again.');
+        throw error;
+      }finally{
+        clearTimeout(timeout);
+      }
+    }
     function showDialog(title,message,kind='success',actionLabel='Continue to Login'){$('dialog-title').textContent=title;$('dialog-message').textContent=message;$('dialog-icon').textContent=kind==='pending'?'⌛':kind==='error'?'!':'✓';$('dialog-icon').style.background=kind==='error'?'#fee2e2':kind==='pending'?'#fff7dc':'#dcfce7';$('dialog-action').textContent=actionLabel;$('status-dialog').classList.add('open')}
     function closeDialog(){const title=$('dialog-title').textContent;$('status-dialog').classList.remove('open');if(title==='Registration Successful'||title==='Account Approved!')$('approval-banner').hidden=true;showView('login-view')}
     $('dialog-action').onclick=closeDialog;
