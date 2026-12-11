@@ -4,6 +4,7 @@ if __name__ == '__main__':
 import io
 import hashlib
 import hmac
+import ipaddress
 import os
 import secrets
 import sys
@@ -569,9 +570,16 @@ def notify_app_offices(plan, title, message, notification_type='info', app_items
 
 def audit(entity_type, entity_id, action, details=None):
     user = current_session_user()
+    # X-Forwarded-For may contain a comma-separated proxy chain and exceed
+    # workflow_audit_log.ip_address's 45-character IP address column. Use the
+    # request peer address as one validated IPv4/IPv6 value instead.
+    try:
+        ip_address = str(ipaddress.ip_address(request.remote_addr)) if request.remote_addr else None
+    except ValueError:
+        ip_address = None
     db.session.add(WorkflowAuditLog(entity_type=entity_type, entity_id=entity_id, action=action,
                                     performed_by=user.id if user else None,
-                                    ip_address=request.headers.get('X-Forwarded-For', request.remote_addr),
+                                    ip_address=ip_address,
                                     details=details or {}))
 
 
