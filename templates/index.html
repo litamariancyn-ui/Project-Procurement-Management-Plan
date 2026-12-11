@@ -771,7 +771,7 @@ td.center{text-align:center}
     </div>
   </div>
   <div class="topbar-right">
-    <div class="fiscal-badge">FY <span id="fiscal-year">2025</span></div>
+    <div class="fiscal-badge">FY <span id="fiscal-year">{{ current_fiscal_year }}</span></div>
     <div class="ws-badge" role="status" aria-live="polite" aria-atomic="true">
       <div class="ws-dot" id="ws-dot"></div>
       <span id="ws-label">Offline</span>
@@ -1991,7 +1991,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   initConnectionStatus();
   initWishlistUnitPicker();
   try {
-    document.getElementById('fiscal-year').textContent = new Date().getFullYear();
+    updateFiscalYearBadge();
+    window.setInterval(updateFiscalYearBadge, 60 * 1000);
     await loadCurrentUser();
     initLiveNotifications();
     systemMetadata = await apiFetch(`${API}/metadata`);
@@ -2016,6 +2017,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     setTimeout(resetApplicationLoading, 180);
   }
 });
+
+function updateFiscalYearBadge() {
+  const badge = document.getElementById('fiscal-year');
+  if (!badge) return;
+  badge.textContent = new Intl.DateTimeFormat('en-PH', {
+    timeZone: 'Asia/Manila',
+    year: 'numeric',
+  }).format(new Date());
+}
 
 window.addEventListener('pageshow', event => {
   if (event.persisted) resetApplicationLoading();

@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from functools import wraps
 import re
+from zoneinfo import ZoneInfo
 from xml.sax.saxutils import escape as xml_escape
 from dotenv import load_dotenv
 
@@ -1217,6 +1218,7 @@ def index():
         return render_template("login.html")
     return render_template(
         "index.html", is_admin=session.get("role") == "ADMIN", current_role=session.get("role"),
+        current_fiscal_year=datetime.now(ZoneInfo('Asia/Manila')).year,
         websocket_url=os.getenv('WEBSOCKET_URL', '').strip(),
     )
 
