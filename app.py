@@ -1357,17 +1357,27 @@ def register():
 @app.route("/api/auth/logout", methods=["POST"])
 def logout():
     user_id = session.get('user_id')
-    if user_id:
-        activity_id = session.get('activity_log_id')
-        if activity_id:
-            activity = UserActivityLog.query.filter_by(
-                id=activity_id, user_id=user_id, time_out=None,
-            ).one_or_none()
-            if activity:
-                activity.time_out = datetime.utcnow()
-        audit('account', user_id, 'LOGOUT', {'result': 'success'})
-        db.session.commit()
-    session.clear()
+    try:
+        if user_id:
+            activity_id = session.get('activity_log_id')
+            if activity_id:
+                activity = UserActivityLog.query.filter_by(
+                    id=activity_id, user_id=user_id, time_out=None,
+                ).one_or_none()
+                if activity:
+                    activity.time_out = datetime.utcnow()
+            audit('account', user_id, 'LOGOUT', {'result': 'success'})
+            db.session.commit()
+    except Exception:
+        # Signing out must still clear the user's session if activity/audit
+        # persistence fails; record the failure for operators to investigate.
+        app.logger.exception('Could not persist logout activity for user id %s', user_id)
+        try:
+            db.session.rollback()
+        except Exception:
+            app.logger.exception('Could not roll back the failed logout activity transaction')
+    finally:
+        session.clear()
     return jsonify({"success": True})
 
 

@@ -2137,9 +2137,18 @@ async function apiFetch(url, opts = {}) {
   if (showLoading) beginLoading(loadingMessage);
   try {
     const res = await fetch(url, { credentials: 'same-origin', headers: {'Content-Type':'application/json'}, signal: controller.signal, ...fetchOptions });
-    const data = await res.json().catch(() => ({}));
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (!contentType.includes('json')) {
+      const message = res.status >= 500
+        ? `The server could not complete this request (HTTP ${res.status}). Please try again later.`
+        : `The server returned an unexpected response (HTTP ${res.status}). Refresh the page and try again.`;
+      const error = new Error(message);
+      error.status = res.status;
+      throw error;
+    }
+    const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Request failed.');
-    if (requestMethod !== 'GET' && !String(url).startsWith(`${API}/notifications`)) {
+    if (requestMethod !== 'GET' && String(url) !== '/api/auth/logout' && !String(url).startsWith(`${API}/notifications`)) {
       refreshNotificationsAfterAction();
     }
     return data;
@@ -2600,7 +2609,7 @@ async function toggleLogout() {
     window.location.replace('/');
   } catch (error) {
     button.disabled = false;
-    showToast('Unable to sign out. Please try again.', 'Logout', 'error');
+    showToast(error.message || 'Unable to sign out. Please try again.', 'Logout', 'error');
     console.error('Logout failed:', error);
   }
 }
